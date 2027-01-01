@@ -61,19 +61,15 @@ class CustomLauncherActivity : FCLActivity() {
         launchBtn.setOnClickListener {
             if (isDownloading) return@setOnClickListener
             val current = selectedProfile ?: return@setOnClickListener
-
-            // 1. Создаём или выбираем оффлайн-аккаунт через фабрику FCL
-            val nick = usernameInput.text.toString().trim().ifEmpty { "Player" }
-            val existing = Accounts.getAccounts().find { it.username.equals(nick, ignoreCase = true) }
-            if (existing != null) {
-                Accounts.setSelectedAccount(existing)
-            } else {
-                val offlineAcc = OfflineAccountFactory(com.tungsten.fcl.setting.DownloadProviders.getDownloadProvider()).create(nick, java.util.UUID.nameUUIDFromBytes(("OfflinePlayer:$nick").toByteArray()))
-
-
-                Accounts.addAccount(offlineAcc)
-                Accounts.setSelectedAccount(offlineAcc)
+            // 1. Проверяем, выбран ли аккаунт в FCL
+            if (Accounts.getSelectedAccount() == null) {
+                Toast.makeText(this, "Сначала добавь аккаунт в меню FCL!", Toast.LENGTH_SHORT).show()
+                finish()
+                MainActivity.getInstance().uiManager.switchUI(MainActivity.getInstance().uiManager.accountUI)
+                return@setOnClickListener
             }
+
+           
 
             // 2. Проверяем наличие папки версии в .minecraft/versions
             val versionsDir = File(FCLPath.PRIVATE_COMMON_DIR, "versions")
