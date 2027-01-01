@@ -95,7 +95,8 @@ class CustomLauncherActivity : FCLActivity() {
                         isDownloading = false
                         launchBtn.isEnabled = true
                         launchBtn.text = "ИГРАТЬ"
-                        Profiles.update()
+                                                Profiles.init()
+
                         launchGameNow(current.id)
                     }
 
