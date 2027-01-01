@@ -36,12 +36,10 @@ class CustomLauncherActivity : FCLActivity() {
         val launchBtn = findViewById<Button>(R.id.btn_launch)
         val recycler = findViewById<RecyclerView>(R.id.profiles_recycler)
 
-        // Подставляем сохранённый ник, если он уже был
         Accounts.getSelectedAccount()?.let {
             usernameInput.setText(it.username)
         }
 
-        // Настройка сетки карточек (MONOTON, DIMASIK, DELTA, ENERGY)
         recycler.layoutManager = GridLayoutManager(this, 2)
         recycler.adapter = ProfileAdapter(profiles) { profile ->
             if (!isDownloading) {
@@ -50,7 +48,6 @@ class CustomLauncherActivity : FCLActivity() {
             }
         }
 
-        // Кнопки бокового меню (переход в стандартные разделы FCL для управления/настроек)
         findViewById<ImageButton>(R.id.nav_controls).setOnClickListener {
             finish()
             MainActivity.getInstance().uiManager.switchUI(MainActivity.getInstance().uiManager.controllerUI)
@@ -61,30 +58,26 @@ class CustomLauncherActivity : FCLActivity() {
             MainActivity.getInstance().uiManager.switchUI(MainActivity.getInstance().uiManager.settingUI)
         }
 
-        // Главная кнопка ИГРАТЬ
         launchBtn.setOnClickListener {
             if (isDownloading) return@setOnClickListener
             val current = selectedProfile ?: return@setOnClickListener
 
-            // 1. Сохраняем никнейм игрока
+            // 1. Сохраняем оффлайн-аккаунт (с параметром skin = null)
             val nick = usernameInput.text.toString().trim().ifEmpty { "Player" }
-            val offlineAcc = OfflineAccount(nick)
+            val offlineAcc = OfflineAccount(nick, null)
             Accounts.addAccount(offlineAcc)
             Accounts.setSelectedAccount(offlineAcc)
 
-            // 2. Проверяем, установлена ли эта версия в папке .minecraft/versions
-            val targetFclProfile = Profiles.getProfiles().find {
-                it.version.equals(current.id, ignoreCase = true)
-            }
+            // 2. Проверяем наличие папки версии в .minecraft/versions
+            val versionsDir = File(FCLPath.PRIVATE_COMMON_DIR, "versions")
+            val versionFolder = File(versionsDir, current.id)
+            val versionJar = File(versionFolder, "${current.id}.jar")
 
-            if (targetFclProfile != null) {
-                // Версия уже установлена — запускаем сразу!
+            if (versionFolder.exists() && versionJar.exists()) {
                 launchGameNow(current.id)
             } else if (current.downloadUrl.isNotEmpty()) {
-                // Версии нет, но есть ссылка — качаем и распаковываем автоматически
                 isDownloading = true
                 launchBtn.isEnabled = false
-                val versionsDir = File(FCLPath.PRIVATE_COMMON_DIR, "versions")
 
                 PackInstaller.downloadAndExtract(this, current.downloadUrl, versionsDir, object : PackInstaller.InstallCallback {
                     override fun onProgress(percent: Int) {
@@ -95,8 +88,7 @@ class CustomLauncherActivity : FCLActivity() {
                         isDownloading = false
                         launchBtn.isEnabled = true
                         launchBtn.text = "ИГРАТЬ"
-                                                Profiles.init()
-
+                        Profiles.init()
                         launchGameNow(current.id)
                     }
 
