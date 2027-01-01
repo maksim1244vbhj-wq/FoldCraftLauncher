@@ -100,9 +100,9 @@
             android:name=".activity.MainActivity"
             android:configChanges="keyboardHidden|orientation|screenSize|smallestScreenSize|screenLayout|keyboard|navigation|uiMode"
             android:screenOrientation="sensorLandscape" /><activity
-   <activity android:name=".activity.CustomLauncherActivity"
-    android:exported="false"
-    android:screenOrientation="sensorLandscape" />
+   
+    
+    
 
         <activity
             android:name=".activity.WebActivity"
@@ -197,7 +197,11 @@
             android:authorities="${applicationId}.crashreporterinitprovider"
             android:exported="false"
             android:initOrder="101" />
-    </application>
+            <activity
+            android:name=".activity.CustomLauncherActivity"
+            android:exported="false"
+            android:screenOrientation="sensorLandscape" />
+</application>
     <queries>
         <package android:name="net.kdt.pojavlaunch.ffmpeg" />
 
