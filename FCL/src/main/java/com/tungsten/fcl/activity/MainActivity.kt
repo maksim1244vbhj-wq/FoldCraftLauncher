@@ -487,7 +487,8 @@ class MainActivity : FCLActivity(), OnSelectListener, View.OnClickListener {
         // 通知点击进入：定位到下载页并展开面板（此时 uiManager 可能尚未初始化，先排队）
         handleNotificationIntent(intent)
         applyPendingOpenDownload()
-        setupLiveBackground()
+        setupLiveBackground()        startActivity(Intent(this, CustomLauncherActivity::class.java))
+
     }
 
     /** 通知点击进入启动器时，切换到下载页并展开面板 */
