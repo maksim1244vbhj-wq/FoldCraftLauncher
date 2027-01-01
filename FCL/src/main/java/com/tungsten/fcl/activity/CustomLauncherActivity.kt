@@ -13,7 +13,7 @@ import com.tungsten.fcl.setting.Accounts
 import com.tungsten.fcl.setting.Profiles
 import com.tungsten.fcl.ui.version.Versions
 import com.tungsten.fclauncher.utils.FCLPath
-import com.tungsten.fclcore.auth.offline.OfflineAccount
+import com.tungsten.fclcore.auth.offline.OfflineAccountFactory
 import com.tungsten.fcllibrary.component.FCLActivity
 import java.io.File
 
@@ -62,11 +62,16 @@ class CustomLauncherActivity : FCLActivity() {
             if (isDownloading) return@setOnClickListener
             val current = selectedProfile ?: return@setOnClickListener
 
-            // 1. Сохраняем оффлайн-аккаунт (с параметром skin = null)
+            // 1. Создаём или выбираем оффлайн-аккаунт через фабрику FCL
             val nick = usernameInput.text.toString().trim().ifEmpty { "Player" }
-            val offlineAcc = OfflineAccount(nick, null)
-            Accounts.addAccount(offlineAcc)
-            Accounts.setSelectedAccount(offlineAcc)
+            val existing = Accounts.getAccounts().find { it.username.equals(nick, ignoreCase = true) }
+            if (existing != null) {
+                Accounts.setSelectedAccount(existing)
+            } else {
+                val offlineAcc = OfflineAccountFactory(Accounts.getDownloadProvider()).create(nick)
+                Accounts.addAccount(offlineAcc)
+                Accounts.setSelectedAccount(offlineAcc)
+            }
 
             // 2. Проверяем наличие папки версии в .minecraft/versions
             val versionsDir = File(FCLPath.PRIVATE_COMMON_DIR, "versions")
