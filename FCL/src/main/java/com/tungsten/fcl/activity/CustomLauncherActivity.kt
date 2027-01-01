@@ -68,7 +68,8 @@ class CustomLauncherActivity : FCLActivity() {
             if (existing != null) {
                 Accounts.setSelectedAccount(existing)
             } else {
-                val offlineAcc = OfflineAccountFactory(Accounts.getDownloadProvider()).create(nick, java.util.UUID.nameUUIDFromBytes(("OfflinePlayer:$nick").toByteArray()))
+                val offlineAcc = OfflineAccountFactory(com.tungsten.fcl.setting.DownloadProviders.getDownloadProvider()).create(nick, java.util.UUID.nameUUIDFromBytes(("OfflinePlayer:$nick").toByteArray()))
+
 
                 Accounts.addAccount(offlineAcc)
                 Accounts.setSelectedAccount(offlineAcc)
